@@ -1,0 +1,36 @@
+services:
+  web:
+    image: monapp:3.0
+    ports:
+      - "8080:5000"
+    environment:
+      - REDIS_HOST=redis
+    networks:
+      - backnet
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 5s
+        order: start-first
+      restart_policy:
+        condition: on-failure
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    networks:
+      - backnet
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+networks:
+  backnet:
+    driver: overlay
+
+volumes:
+  redis-data:

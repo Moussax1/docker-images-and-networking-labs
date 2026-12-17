@@ -1,0 +1,5 @@
+FROM golang:1.22
+WORKDIR /src
+COPY main.go .
+RUN CGO_ENABLED=0 go build -o /hello main.go
+CMD ["/hello"]
